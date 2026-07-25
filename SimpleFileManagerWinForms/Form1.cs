@@ -44,6 +44,17 @@ namespace SimpleFileManagerWinForms
             // Блокируем кнопки, требующие выбора файла
             btnRename.Enabled = false;
             btnDelete.Enabled = false;
+
+            // Подсказки для кнопок
+            toolTip.SetToolTip(btnCreate, "Создать новый файл (Ctrl+N)");
+            toolTip.SetToolTip(btnSave, "Сохранить изменения (Ctrl+S)");
+            toolTip.SetToolTip(btnRename, "Переименовать выбранный файл");
+            toolTip.SetToolTip(btnDelete, "Удалить выбранный файл (Delete)");
+            toolTip.SetToolTip(btnRefresh, "Обновить список файлов (F5)");
+            toolTip.SetToolTip(btnOpenFolder, "Открыть папку в проводнике (Ctrl+O)");
+            toolTip.SetToolTip(btnChangeFolder, "Выбрать другую папку");
+            toolTip.SetToolTip(btnSearch, "Поиск по имени файла (Enter)");
+            toolTip.SetToolTip(btnClearSearch, "Сбросить поиск");
         }
 
         private void RefreshFileList(string searchText = "")
@@ -477,11 +488,7 @@ namespace SimpleFileManagerWinForms
                 "Импорт файлов", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        private void btnHelp_Click(object sender, EventArgs e)
-        {
-            HelpForm help = new HelpForm();
-            help.ShowDialog(); // ShowDialog - модальное окно, поверх главного
-        }
+        
 
         private void btnSearch_Click(object sender, EventArgs e)
         {
@@ -558,7 +565,9 @@ namespace SimpleFileManagerWinForms
                     btn.FlatAppearance.BorderSize = 1;
                     btn.FlatAppearance.BorderColor = Color.FromArgb(100, 100, 100);
                     btn.TextAlign = ContentAlignment.MiddleCenter;
-                    btn.Padding = new Padding(0);
+                    btn.Padding = new Padding(2);          // ← небольшой отступ
+                    btn.Margin = new Padding(3);           // ← внешний отступ
+                    btn.AutoSize = true;                   // ← кнопка подстроится под текст
                 }
             }
 
@@ -599,6 +608,7 @@ namespace SimpleFileManagerWinForms
                     btn.BackColor = SystemColors.Control;
                     btn.ForeColor = SystemColors.ControlText;
                     btn.FlatStyle = FlatStyle.Standard;
+
                 }
             }
 
@@ -610,6 +620,59 @@ namespace SimpleFileManagerWinForms
         {
             HelpForm help = new HelpForm();
             help.ShowDialog(); // ShowDialog - модальное окно, поверх главного
+        }
+
+        private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (e.CloseReason == CloseReason.UserClosing)
+            {
+                e.Cancel = true;           // Отменяем закрытие
+                this.Hide();               // Прячем форму
+                notifyIcon.Visible = true; // Показываем иконку в трее
+                
+            }
+        }
+
+        private void notifyIcon_DoubleClick(object sender, EventArgs e)
+        {
+            this.Show();                  // Показываем форму
+            this.WindowState = FormWindowState.Normal; // Разворачиваем, если была свёрнута
+            notifyIcon.Visible = false;   // Прячем иконку из трея
+        }
+
+        private void trayOpenToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            notifyIcon_DoubleClick(sender, e);
+        }
+
+        private void trayExitToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            notifyIcon.Visible = false;
+            Application.Exit();
+        }
+
+        private void notifyIcon_MouseClick(object sender, MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Left)
+            {
+                this.Show();
+                this.WindowState = FormWindowState.Normal;
+                notifyIcon.Visible = false;
+            }
+        }
+
+        private void оПрограммеToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show(
+    "SimpleFileManager v1.0\n\n" +
+    "Учебный файловый менеджер.\n" +
+    "Создан для практики WinForms.\n\n" +
+    "Разработчик: Олег Житниковский\n" +
+    "GitHub: github.com/olebaster\n\n" +
+    "© 2026",
+    "О программе",
+    MessageBoxButtons.OK,
+    MessageBoxIcon.Information);
         }
     }
 
