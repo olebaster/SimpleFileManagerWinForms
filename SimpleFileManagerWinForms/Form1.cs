@@ -39,44 +39,44 @@ namespace SimpleFileManagerWinForms
             btnDelete.Enabled = false;
         }
 
-        private void RefreshFileList()
+        private void RefreshFileList(string searchText = "")
         {
             lstFiles.Items.Clear();
             string[] files = Directory.GetFiles(workingFolder);
+
             foreach (string file in files)
             {
-                lstFiles.Items.Add(Path.GetFileName(file));
-            }
-            // Обновляем информацию в статусбаре
-            int fileCount = files.Length;
-            lblFileCount.Text = $"Файлов: {fileCount}";
+                string fileName = Path.GetFileName(file);
 
-
-
-            // Считаем общий размер
-            long totalSize = 0;
-            foreach (string file in files)
-            {
-                try
+                // Если есть текст поиска — фильтруем
+                if (!string.IsNullOrEmpty(searchText))
                 {
-                    FileInfo fi = new FileInfo(file);
-                    totalSize += fi.Length;
+                    bool found = fileName.IndexOf(searchText, StringComparison.OrdinalIgnoreCase) >= 0;
+
+                    // Ищем также в содержимом (только для txt файлов)
+                    if (!found && fileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
+                    {
+                        try
+                        {
+                            string content = File.ReadAllText(file);
+                            if (content.IndexOf(searchText, StringComparison.OrdinalIgnoreCase) >= 0)
+                                found = true;
+                        }
+                        catch { }
+                    }
+
+                    if (!found)
+                        continue;
                 }
-                catch { }
+
+                lstFiles.Items.Add(fileName);
             }
 
-            // Форматируем размер
-            string sizeText;
-            if (totalSize < 1024)
-                sizeText = $"{totalSize} Б";
-            else if (totalSize < 1024 * 1024)
-                sizeText = $"{totalSize / 1024.0:F1} КБ";
-            else
-                sizeText = $"{totalSize / (1024.0 * 1024.0):F1} МБ";
-
-            lblFileInfo.Text = $"Общий размер: {sizeText}";
-
-            
+            // Обновляем статусбар
+            int fileCount = lstFiles.Items.Count;
+            lblFileCount.Text = string.IsNullOrEmpty(searchText)
+                ? $"Файлов: {fileCount}"
+                : $"Найдено: {fileCount}";
         }
 
         private void btnRefresh_Click(object sender, EventArgs e)
@@ -476,7 +476,26 @@ namespace SimpleFileManagerWinForms
             help.ShowDialog(); // ShowDialog - модальное окно, поверх главного
         }
 
-        
+        private void btnSearch_Click(object sender, EventArgs e)
+        {
+            string searchText = txtSearch.Text.Trim();
+            RefreshFileList(searchText);
+        }
+
+        private void btnClearSearch_Click(object sender, EventArgs e)
+        {
+            txtSearch.Clear();
+            RefreshFileList();
+        }
+
+        private void txtSearch_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                btnSearch_Click(sender, e);
+                e.SuppressKeyPress = true; // чтобы не пищал звук
+            }
+        }
     }
 
 
