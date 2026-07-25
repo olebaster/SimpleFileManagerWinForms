@@ -19,6 +19,13 @@ namespace SimpleFileManagerWinForms
         public MainForm()
         {
             InitializeComponent();
+            // Загружаем тему
+            darkThemeToolStripMenuItem.Checked = Properties.Settings.Default.DarkTheme;
+            if (darkThemeToolStripMenuItem.Checked)
+                ApplyDarkTheme();
+            else
+                ApplyLightTheme();
+
             lstFiles.AllowDrop = true;
 
             // Создаём папку в Документах пользователя
@@ -495,6 +502,114 @@ namespace SimpleFileManagerWinForms
                 btnSearch_Click(sender, e);
                 e.SuppressKeyPress = true; // чтобы не пищал звук
             }
+        }
+
+        private void darkThemeToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (darkThemeToolStripMenuItem.Checked)
+                ApplyDarkTheme();
+            else
+                ApplyLightTheme();
+
+            // Сохраняем выбор
+            Properties.Settings.Default.DarkTheme = darkThemeToolStripMenuItem.Checked;
+            Properties.Settings.Default.Save();
+        }
+        private void ApplyDarkTheme()
+        {
+            // Форма
+            this.BackColor = Color.FromArgb(30, 30, 30);
+            this.ForeColor = Color.White;
+
+            // MenuStrip
+            menuStrip1.BackColor = Color.FromArgb(45, 45, 45);
+            menuStrip1.ForeColor = Color.White;
+
+            // StatusStrip
+            statusStrip1.BackColor = Color.FromArgb(45, 45, 45);
+            statusStrip1.ForeColor = Color.White;
+
+            // TextBox'ы — убираем рамку через BorderStyle
+            txtFileName.BackColor = Color.FromArgb(60, 60, 60);
+            txtFileName.ForeColor = Color.White;
+            txtFileName.BorderStyle = BorderStyle.FixedSingle;
+
+            txtContent.BackColor = Color.FromArgb(60, 60, 60);
+            txtContent.ForeColor = Color.White;
+            txtContent.BorderStyle = BorderStyle.FixedSingle;
+
+            txtSearch.BackColor = Color.FromArgb(60, 60, 60);
+            txtSearch.ForeColor = Color.White;
+            txtSearch.BorderStyle = BorderStyle.FixedSingle;
+
+            // ListBox — убираем рамку
+            lstFiles.BackColor = Color.FromArgb(60, 60, 60);
+            lstFiles.ForeColor = Color.White;
+            lstFiles.BorderStyle = BorderStyle.FixedSingle;
+
+            // Кнопки — убираем стандартные рамки
+            foreach (Control ctrl in this.Controls)
+            {
+                if (ctrl is Button btn)
+                {
+                    btn.BackColor = Color.FromArgb(70, 70, 70);
+                    btn.ForeColor = Color.White;
+                    btn.FlatStyle = FlatStyle.Flat;
+                    btn.FlatAppearance.BorderSize = 1;
+                    btn.FlatAppearance.BorderColor = Color.FromArgb(100, 100, 100);
+                    btn.TextAlign = ContentAlignment.MiddleCenter;
+                    btn.Padding = new Padding(0);
+                }
+            }
+
+            // Label
+            lblPath.ForeColor = Color.LightGray;
+        }
+        private void ApplyLightTheme()
+        {
+            // Форма
+            this.BackColor = SystemColors.Control;
+            this.ForeColor = SystemColors.ControlText;
+
+            // MenuStrip
+            menuStrip1.BackColor = SystemColors.MenuBar;
+            menuStrip1.ForeColor = SystemColors.ControlText;
+
+            // StatusStrip
+            statusStrip1.BackColor = SystemColors.Control;
+            statusStrip1.ForeColor = SystemColors.ControlText;
+
+            // TextBox'ы
+            txtFileName.BackColor = SystemColors.Window;
+            txtFileName.ForeColor = SystemColors.WindowText;
+            txtContent.BackColor = SystemColors.Window;
+            txtContent.ForeColor = SystemColors.WindowText;
+            txtSearch.BackColor = SystemColors.Window;
+            txtSearch.ForeColor = SystemColors.WindowText;
+
+            // ListBox
+            lstFiles.BackColor = SystemColors.Window;
+            lstFiles.ForeColor = SystemColors.WindowText;
+
+            // Кнопки
+            foreach (Control ctrl in this.Controls)
+            {
+                if (ctrl is Button btn)
+                {
+                    btn.BackColor = SystemColors.Control;
+                    btn.ForeColor = SystemColors.ControlText;
+                    btn.FlatStyle = FlatStyle.Standard;
+                }
+            }
+
+            // Label
+            lblPath.ForeColor = SystemColors.ControlText;
+        }
+
+        private void справкаToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            HelpForm help = new HelpForm();
+            help.ShowDialog(); // ShowDialog - модальное окно, поверх главного
         }
     }
 
